@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Couple Wrapped 2026 • Spléndoor × Itsmi</title>
+  <link rel="icon" type="image/png" href="./Tak%20berjudul88_20260205231854.png" />
 
   <!-- Open Graph Meta Tags untuk Preview Cantik saat Dishare di WhatsApp -->
   <meta property="og:title" content="Couple Wrapped 2026 • Spléndoor × Itsmi 🌸⚔️" />
@@ -61,7 +62,6 @@
       font-family: 'Quicksand', sans-serif;
       color: #3A2B3D;
       user-select: none;
-      /* Soft Japanese-pastel ambient background for desktop */
       background:
         radial-gradient(circle at 18% 20%, rgba(249, 196, 206, 0.55) 0%, transparent 45%),
         radial-gradient(circle at 82% 80%, rgba(205, 226, 205, 0.5) 0%, transparent 45%),
@@ -214,6 +214,10 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
     }
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
 
     .anim-up { animation: fadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .anim-up-1 { animation: fadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
@@ -223,6 +227,17 @@
     .btn-glow { animation: pulseGlow 2.4s infinite ease-in-out; }
     .anim-bar { animation: barFill 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
     .float-slow { animation: floatSlow 3.4s ease-in-out infinite; }
+
+    .eq-bar {
+      width: 2px;
+      height: 4px;
+      border-radius: 999px;
+      background: #F9DC8B;
+      transition: height 0.2s ease;
+    }
+    .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite; }
+    .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite; }
+    .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.65s ease-in-out 0.3s infinite; }
 
     .nice-scroll::-webkit-scrollbar { width: 4px; }
     .nice-scroll::-webkit-scrollbar-thumb { background: rgba(238, 141, 162, 0.55); border-radius: 999px; }
@@ -234,6 +249,10 @@
   <canvas id="ambient-canvas"></canvas>
   <!-- Confetti & Heart Burst -->
   <canvas id="burst-canvas"></canvas>
+
+  <!-- Background Music Player (MP4 Audio, ramah browser HP & PC) -->
+  <video id="bgm-player" src="./JVKE%20-%20her%20(feat.%20Annika%20Wells).mp4" playsinline loop preload="auto"
+    style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;"></video>
 
   <!-- Desktop Side Navigation Arrows -->
   <button id="desk-prev" aria-label="Slide Sebelumnya"
@@ -254,10 +273,16 @@
       <div id="progress-bars" class="flex gap-1.5 mb-2.5"></div>
 
       <div class="flex items-center justify-between gap-2">
-        <!-- Couple Identity -->
+        <!-- Couple Identity & Custom Logo -->
         <div class="flex items-center gap-2 min-w-0">
-          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-royalIndigo to-royalViolet border border-hokGold flex items-center justify-center shadow shrink-0">
-            <span class="text-xs">🌸</span>
+          <div class="w-8 h-8 rounded-full overflow-hidden border border-hokGold bg-gradient-to-br from-royalIndigo to-royalViolet shadow shrink-0 flex items-center justify-center">
+            <img
+              src="./Tak%20berjudul88_20260205231854.png"
+              alt="Logo Spléndoor × Itsmi"
+              onerror="window.handleLogoError(this)"
+              class="w-full h-full object-cover"
+            />
+            <span class="logo-fallback hidden text-xs">🌸</span>
           </div>
           <div class="leading-tight truncate">
             <p class="text-[11px] font-bold text-white drop-shadow truncate">Spléndoor × Itsmi</p>
@@ -265,15 +290,25 @@
           </div>
         </div>
 
-        <!-- Controls: Play/Pause, Mute/Unmute, Gallery -->
+        <!-- Controls: Music Pill, Play/Pause, Mute/Unmute, Gallery -->
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-music-pill" title="Putar / Jeda Lagu JVKE - her"
+            class="px-2 h-8 rounded-full bg-black/35 hover:bg-black/50 text-white backdrop-blur-md flex items-center gap-1.5 border border-hokGold/45 active:scale-95 transition">
+            <span id="eq-bars" class="flex items-end gap-[2px] h-3">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </span>
+            <span class="text-[10px] font-bold text-hokGoldLight max-w-[66px] truncate">JVKE - her</span>
+          </button>
+
           <button id="btn-play" title="Play / Pause"
             class="w-8 h-8 rounded-full bg-black/30 hover:bg-black/45 text-white backdrop-blur-md flex items-center justify-center border border-white/20 active:scale-90 transition">
             <svg id="ico-pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
             <svg id="ico-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           </button>
 
-          <button id="btn-mute" title="Musik Kotak Musik Jepang"
+          <button id="btn-mute" title="Mute / Unmute Lagu"
             class="w-8 h-8 rounded-full bg-black/30 hover:bg-black/45 text-white backdrop-blur-md flex items-center justify-center border border-white/20 active:scale-90 transition">
             <svg id="ico-vol-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
             <svg id="ico-vol-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
@@ -282,7 +317,7 @@
           <button id="btn-gallery" title="Galeri Semua Foto"
             class="px-2.5 h-8 rounded-full bg-royalIndigo/85 hover:bg-royalIndigo text-hokGoldLight text-[11px] font-bold border border-hokGold/55 flex items-center gap-1 active:scale-95 transition">
             <span>🖼️</span>
-            <span class="hidden xs:inline">Galeri</span>
+            <span class="hidden sm:inline">Galeri</span>
           </button>
         </div>
       </div>
@@ -346,7 +381,7 @@
 
   <script>
     /* =========================================================================
-       1. DATA 7 MOMEN FOTO ASLI (GITHUB PAGES AUTO-FALLBACK LOADER)
+       1. DATA 7 MOMEN FOTO ASLI (SESUAI NAMA FILE REPO GITHUB)
        ========================================================================= */
     const MEMORIES = [
       {
@@ -402,7 +437,7 @@
         svgEmoji: '🖤💬',
       },
       {
-        filename: '45201b85-89af-48f5-89f2-0c7d7dbaa5e2.jpg',
+        filename: '45201b85-89af-48f5-89f2-0c7d7dbaa5e2.png',
         date: '2026',
         title: 'Double Kill Senyuman',
         tag: 'Combo: Esports Couple',
@@ -415,7 +450,7 @@
         svgEmoji: '✌️😄',
       },
       {
-        filename: 'IMG_3426.jpg',
+        filename: 'IMG_3426.JPG',
         date: '2026',
         title: 'Duo Arena: Spléndoor × Itsmi',
         tag: '#BEHINDTHEGAME • Duo Queue',
@@ -456,8 +491,21 @@
     let progElapsed = 0;
 
     /* =========================================================================
-       2. SMART AUTO-FALLBACK PHOTO LOADER (./photos/<file> -> ./<file> -> SVG)
+       2. SMART AUTO-FALLBACK PHOTO & LOGO LOADER (./<file> -> ./photos/<file> -> SVG)
        ========================================================================= */
+    window.handleLogoError = function (imgEl) {
+      if (!imgEl.dataset.triedPhotos) {
+        imgEl.dataset.triedPhotos = '1';
+        imgEl.src = './photos/Tak%20berjudul88_20260205231854.png';
+      } else {
+        imgEl.style.display = 'none';
+        const fallback = imgEl.nextElementSibling;
+        if (fallback && fallback.classList.contains('logo-fallback')) {
+          fallback.classList.remove('hidden');
+        }
+      }
+    };
+
     function buildKawaiiFallbackSVG(mem, compact = false) {
       const [c1, c2] = mem.svgTheme;
       const isDark = mem.special === 'duo';
@@ -478,14 +526,12 @@
       `;
     }
 
-    // Global error handler for smart auto-fallback
     window.handleSmartImgError = function (imgEl) {
       const filename = imgEl.dataset.filename;
-      if (!imgEl.dataset.triedRoot) {
-        imgEl.dataset.triedRoot = '1';
-        imgEl.src = `./${filename}`;
+      if (!imgEl.dataset.triedPhotos) {
+        imgEl.dataset.triedPhotos = '1';
+        imgEl.src = `./photos/${filename}`;
       } else {
-        // Both ./photos/<file> and ./<file> failed -> show charming SVG fallback
         imgEl.style.display = 'none';
         const fallback = imgEl.nextElementSibling;
         if (fallback && fallback.classList.contains('svg-fallback')) {
@@ -497,7 +543,7 @@
     function smartImageHTML(mem, extraClass = 'w-full h-full object-cover', compactFallback = false) {
       return `
         <img
-          src="./photos/${mem.filename}"
+          src="./${mem.filename}"
           data-filename="${mem.filename}"
           alt="${mem.title}"
           onerror="window.handleSmartImgError(this)"
@@ -510,13 +556,17 @@
     }
 
     /* =========================================================================
-       3. WEB AUDIO API — GENTLE JAPANESE PENTATONIC MUSIC BOX BGM & CHIMES
+       3. BACKGROUND MUSIC PLAYER (MP4 + WEB AUDIO PENTATONIC FALLBACK)
        ========================================================================= */
+    const bgmPlayer = document.getElementById('bgm-player');
+    let bgmUseFallback = false;
+    let bgmTriedPhotos = false;
+    let bgmUserMuted = false;
+
     let audioCtx = null;
     let bgmTimer = null;
     let bgmStep = 0;
 
-    // Gentle Japanese Hirajoshi/Pentatonic music box notes (C5, D5, E5, G5, A5, C6)
     const MUSIC_BOX_NOTES = [
       523.25, 659.25, 783.99, 659.25,
       880.00, 783.99, 659.25, 587.33,
@@ -556,7 +606,7 @@
       if (bgmTimer) return;
       ensureAudio();
       bgmTimer = setInterval(() => {
-        if (!soundOn || !isPlaying) return;
+        if (!soundOn || !bgmUseFallback) return;
         const freq = MUSIC_BOX_NOTES[bgmStep % MUSIC_BOX_NOTES.length];
         playNote(freq, 0.85, 0.035, 'sine', 0);
         if (bgmStep % 4 === 0) {
@@ -566,11 +616,76 @@
       }, 620);
     }
 
+    function updateAudioUI(playing) {
+      document.getElementById('ico-vol-on').classList.toggle('hidden', !soundOn);
+      document.getElementById('ico-vol-off').classList.toggle('hidden', soundOn);
+      const eq = document.getElementById('eq-bars');
+      if (eq) eq.classList.toggle('eq-playing', playing && soundOn);
+    }
+
+    function startSoundtrack() {
+      if (!soundOn || bgmUserMuted) return;
+      if (bgmUseFallback) {
+        startMusicBoxBGM();
+        updateAudioUI(true);
+        return;
+      }
+      if (bgmPlayer && bgmPlayer.paused) {
+        const playPromise = bgmPlayer.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => updateAudioUI(true))
+            .catch(() => {
+              if (bgmUseFallback) {
+                startMusicBoxBGM();
+                updateAudioUI(true);
+              }
+            });
+        }
+      } else if (bgmPlayer && !bgmPlayer.paused) {
+        updateAudioUI(true);
+      }
+    }
+
+    function toggleSoundtrack() {
+      soundOn = !soundOn;
+      bgmUserMuted = !soundOn;
+      if (soundOn) {
+        ensureAudio();
+        startSoundtrack();
+        showToast(bgmUseFallback ? 'Musik kotak musik aktif 🔔' : 'Memutar JVKE - her 🎵');
+      } else {
+        if (bgmPlayer && !bgmPlayer.paused) bgmPlayer.pause();
+        updateAudioUI(false);
+        showToast('Musik dimatikan 🔇');
+      }
+    }
+
+    if (bgmPlayer) {
+      bgmPlayer.volume = 0.7;
+      bgmPlayer.addEventListener('playing', () => updateAudioUI(true));
+      bgmPlayer.addEventListener('pause', () => updateAudioUI(false));
+      bgmPlayer.addEventListener('error', () => {
+        if (!bgmTriedPhotos) {
+          bgmTriedPhotos = true;
+          bgmPlayer.src = './photos/JVKE%20-%20her%20(feat.%20Annika%20Wells).mp4';
+          bgmPlayer.load();
+          if (soundOn && !bgmUserMuted) startSoundtrack();
+        } else {
+          bgmUseFallback = true;
+          if (soundOn && !bgmUserMuted) {
+            startMusicBoxBGM();
+            updateAudioUI(true);
+          }
+        }
+      });
+    }
+
     function playVictoryChime() {
       if (!soundOn) return;
       ensureAudio();
       [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-        playNote(f, 0.65, 0.06, 'triangle', i * 0.08);
+        playNote(f, 0.55, 0.04, 'triangle', i * 0.08);
       });
     }
 
@@ -605,7 +720,7 @@
     function startAutoPlay() {
       isPlaying = true;
       updatePlayIcons();
-      startMusicBoxBGM();
+      startSoundtrack();
       progStart = performance.now() - progElapsed;
       cancelAnimationFrame(rafId);
 
@@ -641,7 +756,7 @@
       const stage = document.getElementById('slide-stage');
       document.getElementById('slide-counter').textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
 
-      // SLIDE 1: COVER SPLASH
+      // SLIDE 1: COVER SPLASH (BERSIH TANPA EMBLEM BINTANG)
       if (currentSlide === 0) {
         stage.innerHTML = `
           <div class="w-full h-full hok-arena-bg text-white flex flex-col items-center justify-between px-6 py-6 text-center relative overflow-hidden">
@@ -654,28 +769,19 @@
             </div>
 
             <div class="anim-up-1 my-auto flex flex-col items-center">
-              <!-- Animated Sakura & Golden HOK Star Emblem -->
-              <div class="float-slow relative w-24 h-24 rounded-full bg-white/10 border-2 border-hokGold/70 flex items-center justify-center shadow-2xl mb-4">
-                <svg class="w-16 h-16" viewBox="0 0 100 100">
-                  <polygon points="50,6 61,36 93,38 68,57 76,88 50,70 24,88 32,57 7,38 39,36" fill="none" stroke="#E8B949" stroke-width="3.5"/>
-                  <circle cx="50" cy="50" r="14" fill="#F9C4CE" opacity="0.9"/>
-                  <text x="50" y="56" text-anchor="middle" font-size="18">🌸</text>
-                </svg>
-              </div>
-
-              <p class="font-jp text-xs text-softBlush tracking-widest mb-1">二人の物語 • Futari no Monogatari</p>
+              <p class="font-jp text-xs text-softBlush tracking-widest mb-2">二人の物語 • Futari no Monogatari</p>
               <h1 class="font-heading text-4xl font-bold leading-tight bg-gradient-to-b from-white via-sakuraCream to-hokGoldLight bg-clip-text text-transparent drop-shadow">
                 COUPLE<br/>WRAPPED 2026
               </h1>
 
               <!-- Couple Crest Badge -->
-              <div class="mt-4 px-5 py-2 rounded-2xl bg-white/10 border border-hokGold/65 backdrop-blur-md flex items-center gap-2.5 shadow-lg">
+              <div class="mt-5 px-5 py-2 rounded-2xl bg-white/10 border border-hokGold/65 backdrop-blur-md flex items-center gap-2.5 shadow-lg">
                 <span class="font-heading font-bold text-sm text-white">Spléndoor</span>
                 <span class="text-softBlush animate-pulse">×</span>
                 <span class="font-heading font-bold text-sm text-hokGoldLight">Itsmi</span>
               </div>
 
-              <p class="mt-4 text-xs text-white/85 leading-relaxed max-w-[260px]">
+              <p class="mt-5 text-xs text-white/85 leading-relaxed max-w-[260px]">
                 Kumpulan momen paling kocak, manis, dan kompak kita sepanjang tahun 2026.
               </p>
             </div>
@@ -693,6 +799,7 @@
         document.getElementById('btn-cover-start').addEventListener('click', (e) => {
           e.stopPropagation();
           ensureAudio();
+          startSoundtrack();
           playVictoryChime();
           triggerBurst(window.innerWidth / 2, window.innerHeight / 2, 28);
           goToSlide(1, true);
@@ -712,7 +819,6 @@
 
         stage.innerHTML = `
           <div class="w-full h-full hok-arena-bg text-white flex flex-col justify-between px-4 py-3 overflow-y-auto nice-scroll">
-            <!-- Golden HOK VICTORY Ribbon Banner -->
             <div class="text-center anim-up">
               <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-gradient-to-r from-hokGold/25 via-hokGold/40 to-hokGold/25 border border-hokGold text-hokGoldLight text-[10px] font-bold tracking-widest uppercase shadow">
                 <span>🌸</span><span>★ VICTORY • SEASON 2026 ★</span><span>🌸</span>
@@ -722,13 +828,11 @@
               </h2>
             </div>
 
-            <!-- Mini 7-Photo Polaroid Collage Grid -->
             <div class="anim-up-1 my-1.5 p-2 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
               <div class="grid grid-cols-4 gap-1.5">${collageHTML}</div>
               <p class="text-[10px] text-center text-white/70 mt-1.5">Tap foto mana saja untuk lihat penuh ✨</p>
             </div>
 
-            <!-- Heartfelt Closing Note -->
             <div class="anim-up-2 p-3 rounded-2xl bg-white/10 border border-hokGold/50 text-center">
               <p class="text-xs text-white/95 leading-relaxed font-medium">
                 "Terima kasih sudah jadi partner mabar &amp; partner hidup terbaik di 2026. Siap push rank bareng ke Season 2027?"
@@ -738,7 +842,6 @@
               </p>
             </div>
 
-            <!-- Finale Action Buttons -->
             <div class="anim-up-3 flex flex-col gap-2 pt-1.5 pb-1">
               <button id="btn-hug-confetti"
                 class="btn-glow w-full py-2.5 rounded-2xl bg-gradient-to-r from-softBlush via-blushDeep to-hokGoldLight text-royalIndigo font-heading font-bold text-sm shadow-lg border border-white/75 active:scale-95 transition">
@@ -786,14 +889,13 @@
         return;
       }
 
-      // SLIDE 7: SPECIAL DUO ARENA SLIDE (IMG_3426.jpg -> MEMORIES[5])
+      // SLIDE 7: SPECIAL DUO ARENA SLIDE (IMG_3426.JPG -> MEMORIES[5])
       if (currentSlide === 6) {
         const m = MEMORIES[5];
         stage.innerHTML = `
           <div class="w-full h-full hok-arena-bg text-white flex flex-col justify-between px-5 py-3 relative overflow-hidden">
             <div class="jp-vertical absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-jp text-hokGoldLight/40 pointer-events-none">${m.jpSide}</div>
 
-            <!-- Top Badge -->
             <div class="anim-up flex items-center justify-between pr-2">
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-hokGold/20 border border-hokGold text-hokGoldLight text-[10px] font-bold tracking-wider shadow">
                 <span>⚔️</span>
@@ -805,7 +907,6 @@
               </div>
             </div>
 
-            <!-- Glowing Gold Frame -->
             <div class="anim-polaroid relative mx-auto w-full max-w-[310px] my-1">
               <div id="polaroid-card" class="cursor-pointer relative rounded-3xl p-2 bg-gradient-to-b from-hokGold via-royalViolet to-royalIndigo shadow-2xl border border-hokGold/80 transition-transform hover:scale-[1.015] active:scale-[0.98]">
                 <div class="gold-corner top-1.5 left-1.5 border-t-2 border-l-2 rounded-tl-lg"></div>
@@ -818,7 +919,6 @@
                   <div class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/50 text-white text-xs flex items-center justify-center backdrop-blur-sm">🔍</div>
                 </div>
 
-                <!-- Spléndoor × Itsmi Nameplate -->
                 <div class="mt-2 px-3 py-1.5 rounded-xl bg-royalIndigo/90 border border-hokGold/55 flex items-center justify-between">
                   <span class="font-heading text-xs font-bold text-white">Spléndoor</span>
                   <span class="text-[10px] font-bold text-hokGoldLight tracking-widest">× DUO QUEUE ×</span>
@@ -827,7 +927,6 @@
               </div>
             </div>
 
-            <!-- Animated DUO SYNERGY Bar & Caption -->
             <div class="anim-up-2 space-y-2 pb-1">
               <div>
                 <div class="flex items-center justify-between text-[10px] font-bold mb-1">
@@ -859,7 +958,6 @@
           <div class="w-full h-full hok-mvp-bg text-inkPlum flex flex-col justify-between px-5 py-3 relative overflow-hidden">
             <div class="jp-vertical absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-jp text-inkPlum/25 pointer-events-none">${m.jpSide}</div>
 
-            <!-- Gold Rank Emblem Header -->
             <div class="anim-up flex items-center justify-between pr-2">
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-royalIndigo to-royalViolet text-hokGoldLight border border-hokGold text-[10px] font-bold tracking-wider shadow">
                 <span>👑</span>
@@ -871,7 +969,6 @@
               </div>
             </div>
 
-            <!-- Hero Card Photo Frame -->
             <div class="anim-polaroid relative mx-auto w-full max-w-[270px] my-0.5">
               <div id="polaroid-card" class="cursor-pointer relative rounded-3xl p-2 bg-white border-2 border-hokGold shadow-xl transition-transform hover:scale-[1.015] active:scale-[0.98]">
                 <div class="relative w-full aspect-[4/4.2] rounded-2xl overflow-hidden bg-sakuraCream">
@@ -884,7 +981,6 @@
               </div>
             </div>
 
-            <!-- Animated Hero Stat Bars & Caption -->
             <div class="anim-up-2 space-y-1.5 pb-1">
               <div class="p-2.5 rounded-2xl bg-white/85 border border-hokGold/50 shadow-sm space-y-1.5">
                 <div>
@@ -930,7 +1026,6 @@
         <div class="w-full h-full washi-seigaiha text-inkPlum flex flex-col justify-between px-5 py-3 relative overflow-hidden">
           <div class="jp-vertical absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-jp text-inkPlum/25 pointer-events-none">${m.jpSide}</div>
 
-          <!-- Date Pill & Red Japanese Hanko Stamp -->
           <div class="anim-up flex items-center justify-between pr-2">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-royalIndigo text-hokGoldLight border border-hokGold/60 text-[10px] font-bold tracking-wide shadow-sm">
               <span>🌸</span>
@@ -943,7 +1038,6 @@
             </div>
           </div>
 
-          <!-- Polaroid Photo Frame with Washi Tape -->
           <div class="anim-polaroid relative mx-auto w-full max-w-[305px] my-1" style="--tilt: ${m.tilt};">
             <div class="washi-tape"></div>
             <div id="polaroid-card" class="cursor-pointer rounded-3xl p-2.5 pb-3 bg-white border border-softBlush/80 shadow-lg transition-transform hover:scale-[1.015] active:scale-[0.98]">
@@ -954,7 +1048,6 @@
             </div>
           </div>
 
-          <!-- HOK Skill Tag, Story Title & Caption -->
           <div class="anim-up-2 space-y-1.5 pb-1">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl hok-pill text-white text-[10px] font-bold max-w-full">
               <span class="text-hokGoldLight shrink-0">✦</span>
@@ -1161,8 +1254,8 @@
        8. EVENT BINDINGS & STARTUP
        ========================================================================= */
     function bindEvents() {
-      const prev = () => goToSlide(currentSlide - 1);
-      const next = () => goToSlide(currentSlide + 1);
+      const prev = () => { startSoundtrack(); goToSlide(currentSlide - 1); };
+      const next = () => { startSoundtrack(); goToSlide(currentSlide + 1); };
 
       document.getElementById('btn-prev').addEventListener('click', prev);
       document.getElementById('btn-next').addEventListener('click', next);
@@ -1171,6 +1264,7 @@
 
       document.getElementById('btn-play').addEventListener('click', () => {
         ensureAudio();
+        startSoundtrack();
         if (isPlaying) pauseAutoPlay();
         else {
           if (currentSlide === TOTAL_SLIDES - 1) goToSlide(0, true);
@@ -1178,12 +1272,8 @@
         }
       });
 
-      document.getElementById('btn-mute').addEventListener('click', () => {
-        soundOn = !soundOn;
-        document.getElementById('ico-vol-on').classList.toggle('hidden', !soundOn);
-        document.getElementById('ico-vol-off').classList.toggle('hidden', soundOn);
-        showToast(soundOn ? 'Musik kotak musik aktif 🔔' : 'Musik dimatikan 🔇');
-      });
+      document.getElementById('btn-mute').addEventListener('click', toggleSoundtrack);
+      document.getElementById('btn-music-pill').addEventListener('click', toggleSoundtrack);
 
       document.getElementById('btn-gallery').addEventListener('click', openGallery);
       document.getElementById('gallery-close').addEventListener('click', () => document.getElementById('gallery-modal').classList.add('hidden'));
@@ -1211,13 +1301,14 @@
         else if (x > rect.width * 0.68) next();
       });
 
-      // Keyboard Controls (Left, Right, Space, Escape)
+      // Keyboard Controls
       window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight') next();
         else if (e.key === 'ArrowLeft') prev();
         else if (e.code === 'Space') {
           e.preventDefault();
           ensureAudio();
+          startSoundtrack();
           if (isPlaying) pauseAutoPlay();
           else startAutoPlay();
         } else if (e.key === 'Escape') {
